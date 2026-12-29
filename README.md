@@ -8,6 +8,9 @@ whether the site responds, and whether the page contains an expected keyword.
 Scheduled checks run on GitHub Actions — no server needed. No ads, open source, free for everyone.
 
 ## 點用 / How it works
+公開版係本地 WebApp：任何人開網頁加入自己網址，清單只存自己裝置，唔會上傳，亦冇預載任何人嘅網站。
+
+想用定時監測（自己 fork 倉庫）：
 1. 編輯 `monitors.json` 加入你自己擁有或獲授權嘅網站（名稱、網址、預期 IP、關鍵字）。
    CDN／GitHub Pages／Cloudflare 站 IP 會變，設 `"ipVariable": true`，唔好填死 IP。
 2. GitHub Actions 每 5 分鐘左右跑 `scripts/check.mjs`：Cloudflare＋Google 雙來源 DNS-over-HTTPS 查 A／AAAA／CNAME，

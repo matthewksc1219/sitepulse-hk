@@ -23,7 +23,7 @@
   <section id="overview" class="hero">
     <svg class="pulse" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 H180 L205 8 L235 52 L255 30 H420 L445 14 L468 46 L485 30 H600"/></svg>
     <h2 data-i18n="hero">一堆網址，一眼睇晒有冇事</h2>
-    <p data-i18n="heroSub">查 DNS 解析到邊個 IP、係咪同預期對上、網站連唔連到。定時監測由 GitHub Actions 每 5 分鐘左右跑一次。</p>
+    <p data-i18n="heroSub">加入你自己嘅網址，查 DNS 解析到邊個 IP、係咪同預期對上、網站連唔連到。清單只存喺你部裝置，唔會上傳。</p>
     <div class="counts" aria-live="polite">
       <div class="count up"><strong id="cUp">–</strong><span data-i18n="up">正常</span></div>
       <div class="count warn"><strong id="cWarn">–</strong><span data-i18n="warn">要留意</span></div>
@@ -31,6 +31,7 @@
       <div class="count total"><strong id="cTotal">–</strong><span data-i18n="total">全部</span></div>
     </div>
     <p id="lastRun" class="muted"></p>
+    <p id="netStatus" class="muted" aria-live="polite"></p>
     <div class="row">
       <button id="checkAllBtn" class="primary" data-i18n="checkAll">即時檢查全部</button>
       <button id="speakBtn" data-i18n="speak">朗讀摘要</button>
