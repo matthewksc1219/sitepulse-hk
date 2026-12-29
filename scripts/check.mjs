@@ -3,7 +3,8 @@
 // Reads monitors.json, checks DNS (Cloudflare + Google DoH) + HTTP + keyword,
 // writes data/status.json and appends data/history.json (trimmed to 30 days).
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { normalizeUrl, hostnameOf, parseDohAnswers, matchExpected, verdict, isPrivateIp } from '../core.mjs';
+import tls from 'node:tls';
+import { normalizeUrl, hostnameOf, parseDohAnswers, matchExpected, verdict, isPrivateIp, sourcesAgree, daysLeft, sanitizeMonitor } from '../core.mjs';
 
 const TIMEOUT = 10000, MAX_BODY = 262144;
 async function fetchTimeout(url, opts = {}) {
@@ -13,7 +14,8 @@ async function fetchTimeout(url, opts = {}) {
 }
 async function doh(host, type) {
   const urls = [`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`,
-                `https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${type}`];
+                `https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${type}`,
+                `https://dns.quad9.net/dns-query?name=${encodeURIComponent(host)}&type=${type}`];
   const outs = [];
   for (const u of urls) {
     try { const r = await fetchTimeout(u, { headers: { accept: 'application/dns-json' } }); const j = await r.json();
@@ -48,17 +50,56 @@ async function checkHttp(m, ips) {
       const text = new TextDecoder().decode(buf.slice(0, MAX_BODY));
       keywordOk = text.includes(m.keyword);
     } else { try { await r.body?.cancel(); } catch {} }
-    return { httpStatus: r.status, httpOk: r.status < 400, finalUrl: url, ms: Date.now() - t0, keywordOk };
+    return { httpStatus: r.status, httpOk: true, finalUrl: url, ms: Date.now() - t0, keywordOk };
   }
   throw new Error('too many redirects');
 }
-async function checkOne(m) {
+// TLS cert expiry: connect only to an already-validated public IP, SNI = hostname.
+// rejectUnauthorized:false so an expired/self-signed cert can still be read and reported;
+// this reads the date only, it does not trust the connection for data.
+function certExpiry(host, ips) {
+  const ip = (ips || []).find(x => !isPrivateIp(x));
+  if (!ip) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const isIpHost = /^[\d.]+$/.test(host) || host.includes(':');
+    const sock = tls.connect({ host: ip, port: 443, servername: isIpHost ? undefined : host,
+      rejectUnauthorized: false, timeout: TIMEOUT }, () => {
+      const cert = sock.getPeerCertificate();
+      sock.end();
+      resolve(cert && cert.valid_to ? new Date(cert.valid_to).toISOString() : null);
+    });
+    sock.on('timeout', () => { sock.destroy(); resolve(null); });
+    sock.on('error', () => resolve(null));
+  });
+}
+const rdapCache = new Map();
+async function domainExpiry(host) {
+  // Naive registrable domain (last two labels); multi-part suffixes like co.uk may
+  // return unknown — reported honestly as null, never guessed.
+  const labels = host.split('.');
+  if (labels.length < 2 || /^[\d.]+$/.test(host)) return null;
+  const domain = labels.slice(-2).join('.');
+  if (rdapCache.has(domain)) return rdapCache.get(domain);
+  let out = null;
+  try {
+    const r = await fetchTimeout(`https://rdap.org/domain/${encodeURIComponent(domain)}`, { headers: { accept: 'application/rdap+json' } });
+    if (r.ok) { const j = await r.json();
+      const ev = (j.events || []).find(e => e.eventAction === 'expiration');
+      if (ev?.eventDate) out = new Date(ev.eventDate).toISOString();
+    }
+  } catch {}
+  rdapCache.set(domain, out);
+  return out;
+}
+async function checkOne(rawM) {
+  const m = sanitizeMonitor(rawM);
   const checkedAt = new Date().toISOString();
   try {
     const host = hostnameOf(m.url);
-    const [aCf, aGg] = await doh(host, 'A');
+    const [aCf, aGg, aQ9] = await doh(host, 'A');
     const [aaaaCf, aaaaGg] = await doh(host, 'AAAA');
     const [cCf, cGg] = await doh(host, 'CNAME');
+    const agree = sourcesAgree([aCf, aGg, aQ9].map(x => x ? x.records.map(r => r.data) : null));
     const pick = (x, y) => (x?.records?.length ? x : y);
     const ips = [...(pick(aCf, aGg)?.records || []), ...(pick(aaaaCf, aaaaGg)?.records || [])].map(r => r.data);
     const cname = (pick(cCf, cGg)?.records || [])[0]?.data || '';
@@ -68,8 +109,30 @@ async function checkOne(m) {
     const cnameOk = !m.expectedCname || cname.toLowerCase() === String(m.expectedCname).toLowerCase().replace(/\.$/, '');
     let http = { httpOk: false };
     if (dnsOk) http = await checkHttp(m, ips);
-    const status = verdict({ dnsOk, ipMatch: cnameOk ? ipMatch : 'mismatch', httpStatus: http.httpStatus, httpOk: http.httpOk, keywordOk: http.keywordOk, ms: http.ms });
-    return { id: m.id, name: m.name, url: m.url, status, ips, cname, ipMatch, dnsStatus, ...http, checkedAt,
+    const isHttps = new URL(normalizeUrl(m.url)).protocol === 'https:';
+    const [certExpiresAt, domainExpiresAt] = dnsOk
+      ? await Promise.all([isHttps ? certExpiry(host, ips) : null, domainExpiry(host)])
+      : [null, null];
+    const certDaysLeft = daysLeft(certExpiresAt), domainDaysLeft = daysLeft(domainExpiresAt);
+    const statusOk = m.expectedStatus == null ? undefined
+      : (typeof http.httpStatus === 'number' && http.httpStatus === m.expectedStatus);
+    const redirectOk = !m.expectedRedirect ? undefined
+      : (!!http.finalUrl && http.finalUrl.startsWith(m.expectedRedirect));
+    const ipv6 = (pick(aaaaCf, aaaaGg)?.records || []).map(r => r.data);
+    const ipv6Ok = m.checkIpv6 ? ipv6.length > 0 : undefined;
+    const warnings = [];
+    if (agree === false) warnings.push('dns-sources-disagree');
+    if (certDaysLeft != null && certDaysLeft <= 30) warnings.push('cert-expiring');
+    if (domainDaysLeft != null && domainDaysLeft <= 30) warnings.push('domain-expiring');
+    if (statusOk === false) warnings.push(`status-expected-${m.expectedStatus}-got-${http.httpStatus ?? 'none'}`);
+    if (redirectOk === false) warnings.push('redirect-mismatch');
+    if (ipv6Ok === false) warnings.push('no-ipv6');
+    const status = verdict({ dnsOk, ipMatch: cnameOk ? ipMatch : 'mismatch', httpStatus: http.httpStatus, httpOk: http.httpOk, keywordOk: http.keywordOk, ms: http.ms,
+      certDaysLeft, domainDaysLeft, sourcesAgree: agree, statusOk, redirectOk, ipv6Ok });
+    return { id: m.id, name: m.name, url: m.url, status, ips, ipv6, cname, ipMatch, dnsStatus, sourcesAgree: agree,
+             certExpiresAt, certDaysLeft, domainExpiresAt, domainDaysLeft,
+             statusOk: statusOk ?? null, redirectOk: redirectOk ?? null, ipv6Ok: ipv6Ok ?? null,
+             warnings, ...http, checkedAt,
              error: dnsOk ? '' : (dnsStatus === 3 ? 'NXDOMAIN' : dnsStatus === 2 ? 'SERVFAIL' : 'DNS no answer') };
   } catch (e) {
     return { id: m.id, name: m.name, url: m.url, status: 'down', ips: [], ipMatch: 'not-set', httpOk: false, checkedAt, error: String(e.message || e) };
