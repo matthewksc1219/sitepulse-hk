@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>網站心跳 SitePulse HK｜DNS＋連線監測</title>
+<meta name="description" content="批量檢查網址 DNS 解析 IP、預期 IP 對照、連線狀態，GitHub Actions 定時監測。冇廣告、開源。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5f5c">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon.svg" alt="" width="40" height="40"><div><h1 data-i18n="title">網站心跳</h1><p>SitePulse HK</p></div></div>
+  <div class="tools" role="group" aria-label="settings">
+    <label><span data-i18n="lang">語言</span><select id="langSel" aria-label="language"><option value="zh-Hant">繁體</option><option value="zh-Hans">简体</option><option value="en">English</option></select></label>
+    <label><span data-i18n="mode">模式</span><select id="modeSel" aria-label="mode"><option value="general" data-i18n="general">一般</option><option value="advanced" data-i18n="advanced">進階</option></select></label>
+    <label><span data-i18n="font">字體</span><select id="fontSel" aria-label="font size"><option value="1" data-i18n="fontStd">標準</option><option value="1.15" data-i18n="fontBig">大</option><option value="1.3" data-i18n="fontXL">特大</option></select></label>
+  </div>
+</header>
+<main>
+  <section id="overview" class="hero">
+    <svg class="pulse" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 H180 L205 8 L235 52 L255 30 H420 L445 14 L468 46 L485 30 H600"/></svg>
+    <h2 data-i18n="hero">一堆網址，一眼睇晒有冇事</h2>
+    <p data-i18n="heroSub">查 DNS 解析到邊個 IP、係咪同預期對上、網站連唔連到。定時監測由 GitHub Actions 每 5 分鐘左右跑一次。</p>
+    <div class="counts" aria-live="polite">
+      <div class="count up"><strong id="cUp">–</strong><span data-i18n="up">正常</span></div>
+      <div class="count warn"><strong id="cWarn">–</strong><span data-i18n="warn">要留意</span></div>
+      <div class="count down"><strong id="cDown">–</strong><span data-i18n="down">出事</span></div>
+      <div class="count total"><strong id="cTotal">–</strong><span data-i18n="total">全部</span></div>
+    </div>
+    <p id="lastRun" class="muted"></p>
+    <div class="row">
+      <button id="checkAllBtn" class="primary" data-i18n="checkAll">即時檢查全部</button>
+      <button id="speakBtn" data-i18n="speak">朗讀摘要</button>
+    </div>
+    <p class="note" data-i18n="browserNote">瀏覽器即時檢查：DNS 係真查詢；連線只係粗查有冇回應，準確狀態碼同關鍵字由定時檢查確認。</p>
+  </section>
+
+  <section id="add" class="card">
+    <h2 data-i18n="addTitle">加入網址</h2>
+    <form id="addForm">
+      <label><span data-i18n="fName">名稱（可留空）</span><input id="fName" autocomplete="off"></label>
+      <label><span data-i18n="fUrl">網址</span><input id="fUrl" required inputmode="url" placeholder="https://example.com" autocomplete="off"></label>
+      <label class="adv"><span data-i18n="fIps">預期 IP（多個用逗號分隔，可留空）</span><input id="fIps" placeholder="203.0.113.10" autocomplete="off"></label>
+      <label class="adv"><span data-i18n="fKeyword">預期關鍵字（可留空）</span><input id="fKeyword" autocomplete="off"></label>
+      <label class="check adv"><input type="checkbox" id="fVariable"><span data-i18n="fVariable">CDN／Pages，IP 可以變</span></label>
+      <button class="primary" type="submit" data-i18n="addBtn">加入清單</button>
+    </form>
+    <details>
+      <summary data-i18n="batchTitle">一次過加入一堆網址</summary>
+      <p class="muted" data-i18n="batchHelp">每行一個網址；或者：名稱,網址,預期IP,關鍵字</p>
+      <textarea id="batchText" rows="6" placeholder="https://example.com&#10;我的網站,https://example.org,203.0.113.10,歡迎"></textarea>
+      <button id="batchBtn" class="primary" data-i18n="batchBtn">批量加入</button>
+      <p id="batchMsg" class="muted" aria-live="polite"></p>
+    </details>
+    <div class="row adv">
+      <button id="exportBtn" data-i18n="export">匯出 monitors.json</button>
+      <label class="fileBtn"><span data-i18n="import">匯入 monitors.json</span><input id="importFile" type="file" accept=".json,application/json" hidden></label>
+      <button id="csvBtn" data-i18n="csv">匯出結果 CSV</button>
+      <button id="resetBtn" data-i18n="reset">還原預載清單</button>
+    </div>
+    <p class="note" data-i18n="localNote">你喺呢頁改嘅清單只存喺呢部裝置。要定時監測新網址，匯出 monitors.json 放返入 GitHub 倉庫。</p>
+  </section>
+
+  <section id="list" class="card">
+    <div class="row spread"><h2 data-i18n="listTitle">監測清單</h2>
+    <label class="search"><span data-i18n="search">搜尋</span><input id="searchBox" type="search" autocomplete="off"></label></div>
+    <div id="cards" class="cards"></div>
+    <p id="emptyMsg" class="muted" hidden data-i18n="empty">清單係空，喺上面加入網址。</p>
+  </section>
+
+  <section id="help" class="card">
+    <h2 data-i18n="helpTitle">點睇結果</h2>
+    <ul class="help">
+      <li><span class="dot up"></span><span data-i18n="helpUp">正常：DNS 解析到、IP 對上（或未設定預期）、網站有回應。</span></li>
+      <li><span class="dot warn"></span><span data-i18n="helpWarn">要留意：IP 同預期唔同、關鍵字搵唔到，或者回應好慢。CDN 站 IP 變係正常，記得剔「IP 可以變」。</span></li>
+      <li><span class="dot down"></span><span data-i18n="helpDown">出事：DNS 解析唔到，或者網站連唔到／回傳錯誤。</span></li>
+    </ul>
+    <p class="muted" data-i18n="helpNote">只監測自己擁有或獲授權嘅網站。定時檢查最密約 5 分鐘，GitHub 繁忙時可能延遲，唔好當即時警報系統用喺關鍵服務。</p>
+  </section>
+</main>
+<nav class="bottom" aria-label="sections">
+  <a href="#overview" data-i18n="navOverview">總覽</a><a href="#add" data-i18n="navAdd">加入</a><a href="#list" data-i18n="navList">清單</a><a href="#help" data-i18n="navHelp">說明</a>
+</nav>
+<footer>網站心跳 SitePulse HK · <span data-i18n="footer">冇廣告 · 開源 MIT · 清單預設只存裝置</span></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
