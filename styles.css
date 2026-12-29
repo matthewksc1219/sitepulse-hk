@@ -49,3 +49,5 @@ body[data-mode="general"] .adv{display:none}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
 
 .conditions{border:2px solid var(--amber)}.condList{display:grid;gap:12px;font-size:1.08em;line-height:1.65;padding-left:1.4em}.condLink{font-weight:800;color:var(--teal2);font-size:1.05em}
+
+.exportBox{margin-top:14px}.exportBox button{min-height:52px;padding:12px 18px;font-size:1.05em}.exportBox select{min-height:52px}

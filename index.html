@@ -74,9 +74,8 @@
       <p id="batchMsg" class="muted" aria-live="polite"></p>
     </details>
     <div class="row adv">
-      <button id="exportBtn" data-i18n="export">匯出 monitors.json</button>
+      <button id="exportBtn" data-i18n="export">匯出清單備份 monitors.json</button>
       <label class="fileBtn"><span data-i18n="import">匯入 monitors.json</span><input id="importFile" type="file" accept=".json,application/json" hidden></label>
-      <button id="csvBtn" data-i18n="csv">匯出結果 CSV</button>
       <button id="resetBtn" data-i18n="reset">還原預載清單</button>
       <button id="refPackBtn" data-i18n="refPack">一掣加入參考包（Quad9＋OpenDNS）</button>
       <button id="shareBtn" data-i18n="share">分享清單連結／QR</button>
@@ -86,6 +85,18 @@
       <input id="shareUrl" readonly></label>
       <canvas id="shareQr" width="180" height="180" aria-label="QR"></canvas>
       <p class="muted" id="shareMsg" aria-live="polite"></p>
+    </div>
+    <div class="exportBox">
+      <h3 data-i18n="exportRecordsTitle">匯出檢查記錄</h3>
+      <div class="row">
+        <label><span data-i18n="exportScope">匯出範圍</span>
+          <select id="exportScope"><option value="">全部網站</option></select></label>
+        <button id="exportCsvBtn" class="primary" data-i18n="exportCsv">匯出記錄 CSV（Excel 開到）</button>
+        <button id="exportJsonBtn" class="primary" data-i18n="exportJson">匯出記錄 JSON</button>
+      </div>
+      <p class="muted" data-i18n="exportNote">記錄檔案只喺你部裝置即時產生，唔經伺服器、唔會上傳。</p>
+      <p class="muted" data-i18n="backupNote">清單備份（monitors.json）只備份網站清單，唔包檢查記錄。</p>
+      <p id="exportMsg" class="muted" aria-live="polite"></p>
     </div>
     <p class="note" data-i18n="localNote">你喺呢頁改嘅清單只存喺呢部裝置。要定時監測新網址，匯出 monitors.json 放返入 GitHub 倉庫。</p>
   </section>

@@ -73,7 +73,7 @@ export function parseBatch(text) {
   });
   return { monitors: out, errors };
 }
-export function csvEscape(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+export function csvEscape(v) { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 export function toCsv(rows) { return rows.map(r => r.map(csvEscape).join(',')).join('\n'); }
 export function dedupeMonitors(list) {
   const seen = new Map();
@@ -155,3 +155,32 @@ export const REFERENCE_PACK = [
     expectedIps: ['208.67.222.222', '208.67.220.220'], expectedCname: '', keyword: '', ipVariable: false, enabled: true,
     expectedStatus: null, expectedRedirect: '', checkIpv6: false },
 ];
+
+// ---- export records (local history + current results) ----
+export const RECORD_FIELDS = ['checkedAt','name','url','status','ips','expectedIps','ipMatch','ms','error'];
+export function buildExportRecords({ monitors = [], history = [], results = {}, scheduled = {}, filterId = '' } = {}) {
+  const byId = new Map((monitors || []).map(m => [m.id, m]));
+  const seen = new Set(); const out = [];
+  const push = (id, r, at) => {
+    if (!r || !r.status) return;
+    if (filterId && id !== filterId) return;
+    const checkedAt = at || r.checkedAt || r.at || '';
+    const key = id + '|' + checkedAt + '|' + r.status;
+    if (seen.has(key)) return; seen.add(key);
+    const m = byId.get(id) || {};
+    const ips = r.ips || [];
+    const expectedIps = m.expectedIps || r.expectedIps || [];
+    const warnings = [...(r.warnings || []), r.error || ''].filter(Boolean).join('; ');
+    out.push({ checkedAt, name: m.name || r.name || id, url: m.url || r.url || '', status: r.status,
+      ips: Array.isArray(ips) ? ips.join(' ') : String(ips), expectedIps: (expectedIps || []).join(' '),
+      ipMatch: r.ipMatch || (ips.length ? matchExpected(ips, expectedIps, m.ipVariable) : ''),
+      ms: r.ms ?? null, error: warnings });
+  };
+  for (const h of history || []) push(h.id, h, h.at);
+  for (const m of monitors || []) push(m.id, results[m.id] || scheduled[m.id]);
+  return out.sort((a, b) => String(a.checkedAt).localeCompare(String(b.checkedAt)));
+}
+export function recordsToCsv(records, headers = RECORD_FIELDS) {
+  const rows = [headers, ...(records || []).map(r => RECORD_FIELDS.map(f => r[f] ?? ''))];
+  return '\uFEFF' + rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+}

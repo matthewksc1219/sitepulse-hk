@@ -71,3 +71,9 @@ warranty), no ads, results for reference only. You are responsible for URLs you 
 excluded to the extent permitted by law; reference names/trademarks belong to their owners and imply
 no endorsement; the public site may change or stop at any time; if you disagree, do not use it.
 This is not legal advice.
+
+## 匯出記錄 Export records
+
+用戶可匯出全部或單一網站嘅檢查記錄 CSV（UTF-8 BOM，Excel 開中文唔亂碼）同 JSON，欄位包括時間、網站名、網址、狀態、DNS IP、預期 IP、IP 對上與否、回應時間、錯誤／警告。檔案只喺用戶裝置產生，唔經伺服器。清單備份 `monitors.json` 只備份網站清單，唔包檢查記錄。
+
+Export all or single-site check records as CSV (UTF-8 BOM for Excel) or JSON, generated on the user's device only. The `monitors.json` list backup contains the site list only, not records.
