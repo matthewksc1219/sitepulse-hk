@@ -6,6 +6,11 @@
 <title>網站心跳 SitePulse HK｜DNS＋連線監測</title>
 <meta name="description" content="批量檢查網址 DNS 解析 IP、預期 IP 對照、連線狀態，GitHub Actions 定時監測。冇廣告、開源。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SitePulse HK">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f5f5c">
 <link rel="stylesheet" href="styles.css">
@@ -32,11 +37,20 @@
     </div>
     <p id="lastRun" class="muted"></p>
     <p id="netStatus" class="muted" aria-live="polite"></p>
+    <p><a class="condLink" href="#conditions" data-i18n="condLink">使用條件／能力界線（請先睇）</a></p>
     <div class="row">
       <button id="checkAllBtn" class="primary" data-i18n="checkAll">即時檢查全部</button>
       <button id="speakBtn" data-i18n="speak">朗讀摘要</button>
+      <button id="notifyBtn" data-i18n="notifyBtn">開啟通知</button>
     </div>
+    <p class="note" data-i18n="notifyNote">連唔到線會喺頁面彈提示；開通知後，頁面開住時仲會出系統通知。頁面關閉後公開本地版唔會推送，關頁警報要用 fork 排程版 Issue 或將來 Worker 版。</p>
     <p class="note" data-i18n="browserNote">瀏覽器即時檢查：DNS 係真查詢；連線只係粗查有冇回應，準確狀態碼同關鍵字由定時檢查確認。</p>
+  </section>
+
+  <section id="installGuide" class="card install">
+    <h2 data-i18n="installTitle">加到主畫面，似 App 咁用</h2>
+    <p class="installSteps" data-i18n="installIos">iPhone／iPad Safari：撳下面「分享」掣 →「加入主畫面」→「加入」。之後喺主畫面撳圖示全屏開啟。</p>
+    <button id="installBtn" class="primary" hidden data-i18n="installBtn">安裝到主畫面</button>
   </section>
 
   <section id="add" class="card">
@@ -47,6 +61,9 @@
       <label class="adv"><span data-i18n="fIps">預期 IP（多個用逗號分隔，可留空）</span><input id="fIps" placeholder="203.0.113.10" autocomplete="off"></label>
       <label class="adv"><span data-i18n="fKeyword">預期關鍵字（可留空）</span><input id="fKeyword" autocomplete="off"></label>
       <label class="check adv"><input type="checkbox" id="fVariable"><span data-i18n="fVariable">CDN／Pages，IP 可以變</span></label>
+      <label class="adv"><span data-i18n="fStatus">預期狀態碼（可留空）</span><input id="fStatus" type="number" min="100" max="599" placeholder="200" autocomplete="off"></label>
+      <label class="adv"><span data-i18n="fRedirect">預期跳轉目標（可留空）</span><input id="fRedirect" inputmode="url" placeholder="https://example.com/" autocomplete="off"></label>
+      <label class="check adv"><input type="checkbox" id="fIpv6"><span data-i18n="fIpv6">檢查 IPv6（AAAA）</span></label>
       <button class="primary" type="submit" data-i18n="addBtn">加入清單</button>
     </form>
     <details>
@@ -61,6 +78,14 @@
       <label class="fileBtn"><span data-i18n="import">匯入 monitors.json</span><input id="importFile" type="file" accept=".json,application/json" hidden></label>
       <button id="csvBtn" data-i18n="csv">匯出結果 CSV</button>
       <button id="resetBtn" data-i18n="reset">還原預載清單</button>
+      <button id="refPackBtn" data-i18n="refPack">一掣加入參考包（Quad9＋OpenDNS）</button>
+      <button id="shareBtn" data-i18n="share">分享清單連結／QR</button>
+    </div>
+    <div id="shareBox" hidden>
+      <label><span data-i18n="shareLink">分享連結（清單編碼喺連結入面，唔經伺服器）</span>
+      <input id="shareUrl" readonly></label>
+      <canvas id="shareQr" width="180" height="180" aria-label="QR"></canvas>
+      <p class="muted" id="shareMsg" aria-live="polite"></p>
     </div>
     <p class="note" data-i18n="localNote">你喺呢頁改嘅清單只存喺呢部裝置。要定時監測新網址，匯出 monitors.json 放返入 GitHub 倉庫。</p>
   </section>
@@ -70,6 +95,29 @@
     <label class="search"><span data-i18n="search">搜尋</span><input id="searchBox" type="search" autocomplete="off"></label></div>
     <div id="cards" class="cards"></div>
     <p id="emptyMsg" class="muted" hidden data-i18n="empty">清單係空，喺上面加入網址。</p>
+  </section>
+
+  <section id="conditions" class="card conditions">
+    <h2 data-i18n="condTitle">使用條件／能力界線</h2>
+    <ol class="condList">
+      <li data-i18n="cond1"></li>
+      <li data-i18n="cond2"></li>
+      <li data-i18n="cond3"></li>
+      <li data-i18n="cond4"></li>
+      <li data-i18n="cond5"></li>
+      <li data-i18n="cond6"></li>
+      <li data-i18n="cond7"></li>
+      <li data-i18n="cond8"></li>
+      <li data-i18n="cond9"></li>
+      <li data-i18n="cond10"></li>
+      <li data-i18n="cond11"></li>
+      <li data-i18n="cond12"></li>
+      <li data-i18n="cond13"></li>
+      <li data-i18n="cond14"></li>
+      <li data-i18n="cond15"></li>
+      <li data-i18n="cond16"></li>
+    </ol>
+    <p class="muted" data-i18n="legalNote">本頁唔構成法律意見。</p>
   </section>
 
   <section id="help" class="card">
@@ -86,6 +134,7 @@
   <a href="#overview" data-i18n="navOverview">總覽</a><a href="#add" data-i18n="navAdd">加入</a><a href="#list" data-i18n="navList">清單</a><a href="#help" data-i18n="navHelp">說明</a>
 </nav>
 <footer>網站心跳 SitePulse HK · <span data-i18n="footer">冇廣告 · 開源 MIT · 清單預設只存裝置</span></footer>
+<div id="toasts" aria-live="assertive"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

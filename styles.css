@@ -37,3 +37,15 @@ body[data-mode="general"] .adv{display:none}
 @media(max-width:640px){.counts{grid-template-columns:repeat(2,1fr)}.hero,.card{padding:18px}.tools label span{display:none}main{padding:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media(prefers-color-scheme:dark){:root{--bg:#17201d;--card:#1f2a26;--ink:#f2ead8;--muted:#b9c2bb;--line:#3a4a43;--teal:#57c7bd;--teal2:#7fd8cf}.top{background:rgba(23,32,29,.95)}select,input,textarea,.count,.site{background:#26332e;color:var(--ink)}button,.fileBtn{background:#26332e}button.primary{background:#0f5f5c;color:#fff}.note{background:#3a3220}.bottom{background:#1f2a26}.badge{background:#33413b}}
+
+#toasts{position:fixed;left:12px;right:12px;bottom:76px;z-index:20;display:grid;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fffdf7;color:var(--ink);border:2px solid var(--amber);border-radius:14px;padding:12px 14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.toast.down{border-color:var(--down)}.toast.up{border-color:var(--up)}
+.toast button{min-height:40px;padding:4px 12px}
+.spark{width:120px;height:28px;margin-top:8px}.spark polyline{fill:none;stroke:var(--teal2);stroke-width:2;stroke-linejoin:round}
+.installSteps{font-size:1.12em;font-weight:700;line-height:1.6}
+#shareBox{display:grid;gap:10px;margin-top:12px}#shareBox input{width:100%}
+@media(prefers-color-scheme:dark){.toast{background:#26332e}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
+
+.conditions{border:2px solid var(--amber)}.condList{display:grid;gap:12px;font-size:1.08em;line-height:1.65;padding-left:1.4em}.condLink{font-weight:800;color:var(--teal2);font-size:1.05em}

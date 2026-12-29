@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "note": "Public SitePulse HK is a local WebApp: visitors add their own URLs, stored only on their device. Two public DNS reference examples are preset and can be removed. No personal sites are preset.",
   "monitors": [
     {
@@ -14,7 +14,10 @@
       "expectedCname": "",
       "keyword": "1.1.1.1",
       "ipVariable": false,
-      "enabled": true
+      "enabled": true,
+      "expectedStatus": 200,
+      "expectedRedirect": "",
+      "checkIpv6": true
     },
     {
       "id": "google-8888",
@@ -28,7 +31,10 @@
       "expectedCname": "",
       "keyword": "",
       "ipVariable": false,
-      "enabled": true
+      "enabled": true,
+      "expectedStatus": 200,
+      "expectedRedirect": "",
+      "checkIpv6": true
     }
   ]
 }

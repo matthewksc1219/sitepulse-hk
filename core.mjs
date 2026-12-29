@@ -46,9 +46,14 @@ export function parseDohAnswers(json, typeName) {
   const answers = Array.isArray(json?.Answer) ? json.Answer : [];
   return answers.filter(a => a.type === want).map(a => ({ data: String(a.data).replace(/\.$/, ''), ttl: a.TTL ?? null }));
 }
-export function verdict({ dnsOk, ipMatch, httpStatus, httpOk, keywordOk, ms }) {
-  if (!dnsOk || httpOk === false || (typeof httpStatus === 'number' && httpStatus >= 400)) return 'down';
+export function verdict({ dnsOk, ipMatch, httpStatus, httpOk, keywordOk, ms,
+  certDaysLeft, domainDaysLeft, sourcesAgree: agree, statusOk, redirectOk, ipv6Ok }) {
+  if (!dnsOk || httpOk === false) return 'down';
+  // An explicitly expected status (even 404) that matches is not "down".
+  if (statusOk !== true && typeof httpStatus === 'number' && httpStatus >= 400) return 'down';
   if (ipMatch === 'mismatch' || keywordOk === false || (typeof ms === 'number' && ms > 3000)) return 'warn';
+  if (expiryWarn(certDaysLeft, domainDaysLeft)) return 'warn';
+  if (agree === false || statusOk === false || redirectOk === false || ipv6Ok === false) return 'warn';
   return 'up';
 }
 // Batch format per line: URL  OR  名稱,網址,預期IP(多個用|分隔),關鍵字
@@ -75,3 +80,78 @@ export function dedupeMonitors(list) {
   for (const m of list || []) { const key = normalizeUrl(m.url); if (!seen.has(key)) seen.set(key, { ...m, url: key, id: m.id || slugId(m.name, key) }); }
   return [...seen.values()];
 }
+
+// ---- v0.3 additions ----
+export function daysLeft(dateStr, now = Date.now()) {
+  const t = Date.parse(dateStr || '');
+  if (!Number.isFinite(t)) return null;
+  return Math.floor((t - now) / 864e5);
+}
+export function expiryWarn(...days) {
+  return days.some(d => typeof d === 'number' && d <= 30);
+}
+// sets: array of IP arrays, or null for a source that failed to answer.
+// Returns true/false, or null when fewer than two sources answered (unknown, not disagreement).
+export function sourcesAgree(sets) {
+  const ok = (sets || []).filter(s => Array.isArray(s) && s.length);
+  if (ok.length < 2) return null;
+  const norm = s => [...new Set(s.map(x => String(x).trim().toLowerCase()))].sort().join('|');
+  return ok.every(s => norm(s) === norm(ok[0]));
+}
+export function uptimeStats(entries, now = Date.now()) {
+  const out = {};
+  for (const [key, span] of [['h24', 864e5], ['d7', 7 * 864e5], ['d30', 30 * 864e5]]) {
+    const inWin = (entries || []).filter(e => { const t = Date.parse(e.at); return Number.isFinite(t) && t > now - span && t <= now; });
+    out[key] = inWin.length
+      ? { pct: Math.round(1000 * inWin.filter(e => e.status === 'up').length / inWin.length) / 10, n: inWin.length }
+      : { pct: null, n: 0 };
+  }
+  return out;
+}
+export function sparklinePoints(values, width = 120, height = 28) {
+  const vals = (values || []).filter(v => typeof v === 'number' && Number.isFinite(v));
+  if (vals.length < 2) return '';
+  const max = Math.max(...vals), min = Math.min(...vals), range = max - min || 1;
+  return vals.map((v, i) => `${(i * width / (vals.length - 1)).toFixed(1)},${(height - 2 - (v - min) / range * (height - 4)).toFixed(1)}`).join(' ');
+}
+export function sanitizeMonitor(m) {
+  const url = normalizeUrl(m.url);
+  const st = parseInt(m.expectedStatus, 10);
+  return { id: m.id || slugId(m.name, url), name: String(m.name || hostnameOf(url)), url,
+    group: String(m.group || ''), expectedIps: parseIpList(m.expectedIps),
+    expectedCname: String(m.expectedCname || ''), keyword: String(m.keyword || ''),
+    ipVariable: !!m.ipVariable, enabled: m.enabled !== false,
+    expectedStatus: Number.isInteger(st) && st >= 100 && st <= 599 ? st : null,
+    expectedRedirect: m.expectedRedirect ? normalizeUrl(m.expectedRedirect) : '',
+    checkIpv6: !!m.checkIpv6 };
+}
+// Alert only on a real transition, never repeat the same state (anti-spam dedupe).
+export function alertKind(prev, next) {
+  if (!prev || !next || prev === next) return null;
+  if (next === 'down') return 'down';
+  if (prev === 'down' && next === 'up') return 'recovered';
+  if (prev === 'up' && next === 'warn') return 'warn';
+  return null;
+}
+export function encodeShare(monitors) {
+  const json = JSON.stringify((monitors || []).map(sanitizeMonitor));
+  const bytes = new TextEncoder().encode(json);
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function decodeShare(s) {
+  const b64 = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  const list = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(list)) throw new Error('bad share data');
+  return list.slice(0, 200).map(sanitizeMonitor);
+}
+export const REFERENCE_PACK = [
+  { id: 'quad9-9999', name: 'Quad9 DNS 9.9.9.9（參考）', url: 'https://dns.quad9.net/', group: '參考 Reference',
+    expectedIps: ['9.9.9.9', '149.112.112.112'], expectedCname: '', keyword: '', ipVariable: false, enabled: true,
+    expectedStatus: null, expectedRedirect: '', checkIpv6: true },
+  { id: 'opendns-208', name: 'OpenDNS 208.67.222.222（參考）', url: 'https://doh.opendns.com/', group: '參考 Reference',
+    expectedIps: ['208.67.222.222', '208.67.220.220'], expectedCname: '', keyword: '', ipVariable: false, enabled: true,
+    expectedStatus: null, expectedRedirect: '', checkIpv6: false },
+];
