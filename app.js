@@ -16,7 +16,7 @@ function applyI18n(){
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('#langSel').value = lang; render();
 }
-function save(){ localStorage.setItem('sitepulse-monitors-v2', JSON.stringify(monitors)); }
+function save(){ localStorage.setItem('sitepulse-monitors-v3', JSON.stringify(monitors)); }
 async function loadPreset(){
   try { const r = await fetch('monitors.json'); const j = await r.json(); return j.monitors || []; }
   catch { return []; }
@@ -128,7 +128,7 @@ $('#fontSel').onchange = e=>{ document.documentElement.style.setProperty('--scal
   document.body.dataset.mode = localStorage.getItem('sitepulse-mode') || 'general';
   $('#modeSel').value = document.body.dataset.mode;
   const fs = localStorage.getItem('sitepulse-font') || '1'; $('#fontSel').value=fs; document.documentElement.style.setProperty('--scale',fs);
-  const saved = localStorage.getItem('sitepulse-monitors-v2');
+  const saved = localStorage.getItem('sitepulse-monitors-v3');
   monitors = saved ? JSON.parse(saved) : await loadPreset();
   applyI18n(); renderNet(); await loadScheduled(); render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});

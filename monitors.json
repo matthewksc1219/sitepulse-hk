@@ -1,1 +1,34 @@
-{"version": 2, "note": "Public SitePulse HK is a local WebApp: visitors add their own URLs, stored only on their device. This file intentionally contains no preset sites. Fork owners may add their own monitors here for scheduled checks.", "monitors": []}
+{
+  "version": 3,
+  "note": "Public SitePulse HK is a local WebApp: visitors add their own URLs, stored only on their device. Two public DNS reference examples are preset and can be removed. No personal sites are preset.",
+  "monitors": [
+    {
+      "id": "cloudflare-1111",
+      "name": "Cloudflare DNS 1.1.1.1（參考）",
+      "url": "https://one.one.one.one/",
+      "group": "參考 Reference",
+      "expectedIps": [
+        "1.1.1.1",
+        "1.0.0.1"
+      ],
+      "expectedCname": "",
+      "keyword": "1.1.1.1",
+      "ipVariable": false,
+      "enabled": true
+    },
+    {
+      "id": "google-8888",
+      "name": "Google DNS 8.8.8.8（參考）",
+      "url": "https://dns.google/",
+      "group": "參考 Reference",
+      "expectedIps": [
+        "8.8.8.8",
+        "8.8.4.4"
+      ],
+      "expectedCname": "",
+      "keyword": "",
+      "ipVariable": false,
+      "enabled": true
+    }
+  ]
+}
