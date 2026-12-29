@@ -1,1 +1,181 @@
-{"generatedAt":null,"results":[],"summary":{"down":0,"total":0,"up":0,"warn":0}}
+{
+  "generatedAt": "2026-12-29T00:13:53.357Z",
+  "summary": {
+    "up": 7,
+    "warn": 0,
+    "down": 0,
+    "total": 7
+  },
+  "results": [
+    {
+      "id": "hk-district",
+      "name": "港里知服務站",
+      "url": "https://hk-district.pages.dev/",
+      "status": "up",
+      "ips": [
+        "172.66.47.62",
+        "172.66.44.194",
+        "2606:4700:310c::ac42:2cc2",
+        "2606:4700:310c::ac42:2f3e"
+      ],
+      "cname": "",
+      "ipMatch": "variable",
+      "dnsStatus": 0,
+      "httpStatus": 200,
+      "httpOk": true,
+      "finalUrl": "https://hk-district.pages.dev/",
+      "ms": 437,
+      "keywordOk": true,
+      "checkedAt": "2026-12-29T00:13:50.826Z",
+      "error": ""
+    },
+    {
+      "id": "ai-virtual-tv-network-hk",
+      "name": "AI 電視網絡 HK",
+      "url": "https://ai-virtual-tv-network-hk.pages.dev/",
+      "status": "up",
+      "ips": [
+        "172.66.45.13",
+        "172.66.46.243",
+        "2606:4700:310c::ac42:2ef3",
+        "2606:4700:310c::ac42:2d0d"
+      ],
+      "cname": "",
+      "ipMatch": "variable",
+      "dnsStatus": 0,
+      "httpStatus": 200,
+      "httpOk": true,
+      "finalUrl": "https://ai-virtual-tv-network-hk.pages.dev/",
+      "ms": 174,
+      "keywordOk": true,
+      "checkedAt": "2026-12-29T00:13:51.634Z",
+      "error": ""
+    },
+    {
+      "id": "ai-tech-wire-hk",
+      "name": "智科快線 HK",
+      "url": "https://ai-tech-wire-hk.pages.dev/",
+      "status": "up",
+      "ips": [
+        "172.66.44.103",
+        "172.66.47.153",
+        "2606:4700:310c::ac42:2f99",
+        "2606:4700:310c::ac42:2c67"
+      ],
+      "cname": "",
+      "ipMatch": "variable",
+      "dnsStatus": 0,
+      "httpStatus": 200,
+      "httpOk": true,
+      "finalUrl": "https://ai-tech-wire-hk.pages.dev/",
+      "ms": 211,
+      "keywordOk": true,
+      "checkedAt": "2026-12-29T00:13:51.993Z",
+      "error": ""
+    },
+    {
+      "id": "smartread-publishing-hk",
+      "name": "智閱出版",
+      "url": "https://matthewksc1219.github.io/smartread-publishing-hk/",
+      "status": "up",
+      "ips": [
+        "185.199.108.153",
+        "185.199.109.153",
+        "185.199.110.153",
+        "185.199.111.153",
+        "2606:50c0:8001::153",
+        "2606:50c0:8000::153",
+        "2606:50c0:8002::153",
+        "2606:50c0:8003::153"
+      ],
+      "cname": "",
+      "ipMatch": "variable",
+      "dnsStatus": 0,
+      "httpStatus": 200,
+      "httpOk": true,
+      "finalUrl": "https://matthewksc1219.github.io/smartread-publishing-hk/",
+      "ms": 209,
+      "keywordOk": true,
+      "checkedAt": "2026-12-29T00:13:52.337Z",
+      "error": ""
+    },
+    {
+      "id": "shieldposture-hk",
+      "name": "守網安檢 ShieldPosture HK",
+      "url": "https://matthewksc1219.github.io/shieldposture-hk/",
+      "status": "up",
+      "ips": [
+        "185.199.108.153",
+        "185.199.109.153",
+        "185.199.110.153",
+        "185.199.111.153",
+        "2606:50c0:8000::153",
+        "2606:50c0:8002::153",
+        "2606:50c0:8003::153",
+        "2606:50c0:8001::153"
+      ],
+      "cname": "",
+      "ipMatch": "variable",
+      "dnsStatus": 0,
+      "httpStatus": 200,
+      "httpOk": true,
+      "finalUrl": "https://matthewksc1219.github.io/shieldposture-hk/",
+      "ms": 102,
+      "keywordOk": true,
+      "checkedAt": "2026-12-29T00:13:52.641Z",
+      "error": ""
+    },
+    {
+      "id": "app-overview-hk",
+      "name": "應用程式總覽",
+      "url": "https://matthewksc1219.github.io/app-overview-hk/",
+      "status": "up",
+      "ips": [
+        "185.199.111.153",
+        "185.199.108.153",
+        "185.199.109.153",
+        "185.199.110.153",
+        "2606:50c0:8001::153",
+        "2606:50c0:8000::153",
+        "2606:50c0:8002::153",
+        "2606:50c0:8003::153"
+      ],
+      "cname": "",
+      "ipMatch": "variable",
+      "dnsStatus": 0,
+      "httpStatus": 200,
+      "httpOk": true,
+      "finalUrl": "https://matthewksc1219.github.io/app-overview-hk/",
+      "ms": 104,
+      "keywordOk": true,
+      "checkedAt": "2026-12-29T00:13:52.845Z",
+      "error": ""
+    },
+    {
+      "id": "lok-ling-digital-academy",
+      "name": "老友記數碼學堂",
+      "url": "https://matthewksc1219.github.io/lok-ling-digital-academy/",
+      "status": "up",
+      "ips": [
+        "185.199.108.153",
+        "185.199.109.153",
+        "185.199.110.153",
+        "185.199.111.153",
+        "2606:50c0:8003::153",
+        "2606:50c0:8001::153",
+        "2606:50c0:8000::153",
+        "2606:50c0:8002::153"
+      ],
+      "cname": "",
+      "ipMatch": "variable",
+      "dnsStatus": 0,
+      "httpStatus": 200,
+      "httpOk": true,
+      "finalUrl": "https://matthewksc1219.github.io/lok-ling-digital-academy/",
+      "ms": 262,
+      "keywordOk": true,
+      "checkedAt": "2026-12-29T00:13:53.018Z",
+      "error": ""
+    }
+  ]
+}
