@@ -40,7 +40,7 @@ test('dedupeMonitors by url', () => {
   assert.equal(dedupeMonitors([{name:'a',url:'example.com'},{name:'b',url:'https://example.com/'}]).length, 1);
 });
 
-import { daysLeft, expiryWarn, sourcesAgree, uptimeStats, sparklinePoints, sanitizeMonitor, alertKind, encodeShare, decodeShare, REFERENCE_PACK } from '../core.mjs';
+import { daysLeft, expiryWarn, sourcesAgree, uptimeStats, sparklinePoints, sanitizeMonitor, alertKind, encodeShare, decodeShare, REFERENCE_PACK, buildExportRecords, recordsToCsv, RECORD_FIELDS } from '../core.mjs';
 test('daysLeft and expiryWarn 30-day threshold', () => {
   const now = Date.parse('2026-12-29T00:00:00Z');
   assert.equal(daysLeft('2027-01-28T00:00:00Z', now), 30);
@@ -92,4 +92,24 @@ test('share encode/decode roundtrip with Chinese names', () => {
 test('reference pack Quad9 and OpenDNS expected IPs', () => {
   assert.deepEqual(REFERENCE_PACK[0].expectedIps, ['9.9.9.9','149.112.112.112']);
   assert.deepEqual(REFERENCE_PACK[1].expectedIps, ['208.67.222.222','208.67.220.220']);
+});
+
+test('export records: history + current, filter, fields, CSV BOM and escaping', () => {
+  const monitors=[{id:'a',name:'我的網站,甲',url:'https://example.com/',expectedIps:['203.0.113.10']},
+                  {id:'b',name:'乙站',url:'https://example.org/',expectedIps:[]}];
+  const history=[{at:'2026-12-29T00:00:00Z',id:'a',status:'up',ips:['203.0.113.10'],ms:120,error:''},
+                 {at:'2026-12-29T01:00:00Z',id:'b',status:'down',ips:[],ms:null,error:'DNS "fail"\nretry'}];
+  const results={a:{status:'warn',ips:['203.0.113.11'],ipMatch:'mismatch',ms:900,checkedAt:'2026-12-29T02:00:00Z',error:'slow'}};
+  const all=buildExportRecords({monitors,history,results});
+  assert.equal(all.length,3);
+  assert.deepEqual(Object.keys(all[0]), RECORD_FIELDS);
+  assert.equal(all[0].name,'我的網站,甲'); assert.equal(all[0].ipMatch,'match');
+  assert.equal(all[2].ipMatch,'mismatch'); assert.equal(all[2].expectedIps,'203.0.113.10');
+  assert.equal(buildExportRecords({monitors,history,results,filterId:'b'}).length,1);
+  assert.equal(buildExportRecords({monitors,history:[],results:{}}).length,0);
+  const csv=recordsToCsv(all);
+  assert.equal(csv.charCodeAt(0),0xFEFF);
+  assert.ok(csv.includes('"我的網站,甲"'));
+  assert.ok(csv.includes('"DNS ""fail""\nretry"'));
+  assert.ok(csv.split('\r\n')[0].endsWith('error'));
 });
