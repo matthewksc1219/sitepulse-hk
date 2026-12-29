@@ -1,0 +1,51 @@
+name: SitePulse check
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"   # about every 5 minutes, offset from the busy top of hour
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: sitepulse-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run DNS + HTTP checks
+        id: check
+        run: node scripts/check.mjs
+      - name: Commit status
+        run: |
+          git config user.name "sitepulse-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/status.json data/history.json
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -m "chore: sitepulse status $(date -u +%FT%TZ)"
+            git push
+          fi
+      - name: Alert issue when a site is down
+        if: steps.check.outputs.down_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOWN_NAMES: ${{ steps.check.outputs.down_names }}
+        run: |
+          existing=$(gh issue list --state open --search "SitePulse alert in:title" --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh issue create --title "🔴 SitePulse alert: $DOWN_NAMES" \
+              --body "Scheduled check found down site(s): $DOWN_NAMES. See data/status.json and the status page for details. This issue closes automatically when all sites recover."
+          fi
+      - name: Close alert issue when all recovered
+        if: steps.check.outputs.down_count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --state open --search "SitePulse alert in:title" --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "✅ All sites recovered in the latest scheduled check."
+          done
