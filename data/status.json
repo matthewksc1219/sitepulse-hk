@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:56:00.917Z",
+  "generatedAt": "2026-12-30T02:22:37.844Z",
   "summary": {
     "up": 2,
     "warn": 0,
@@ -37,9 +37,9 @@
       "httpStatus": 200,
       "httpOk": true,
       "finalUrl": "https://one.one.one.one/",
-      "ms": 60,
+      "ms": 68,
       "keywordOk": true,
-      "checkedAt": "2026-12-29T21:55:57.225Z",
+      "checkedAt": "2026-12-30T02:22:26.172Z",
       "error": ""
     },
     {
@@ -48,8 +48,8 @@
       "url": "https://dns.google/",
       "status": "up",
       "ips": [
-        "8.8.8.8",
         "8.8.4.4",
+        "8.8.8.8",
         "2001:4860:4860::8888",
         "2001:4860:4860::8844"
       ],
@@ -63,8 +63,8 @@
       "sourcesAgree": true,
       "certExpiresAt": "2027-02-22T08:37:06.000Z",
       "certDaysLeft": 54,
-      "domainExpiresAt": "2027-04-16T22:57:01.471Z",
-      "domainDaysLeft": 108,
+      "domainExpiresAt": null,
+      "domainDaysLeft": null,
       "statusOk": true,
       "redirectOk": null,
       "ipv6Ok": true,
@@ -72,8 +72,8 @@
       "httpStatus": 200,
       "httpOk": true,
       "finalUrl": "https://dns.google/",
-      "ms": 6,
-      "checkedAt": "2026-12-29T21:56:00.577Z",
+      "ms": 13,
+      "checkedAt": "2026-12-30T02:22:27.611Z",
       "error": ""
     }
   ]
