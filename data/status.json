@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T02:22:37.844Z",
+  "generatedAt": "2026-12-30T09:37:37.511Z",
   "summary": {
     "up": 2,
     "warn": 0,
@@ -28,8 +28,8 @@
       "sourcesAgree": true,
       "certExpiresAt": "2027-07-02T18:19:12.000Z",
       "certDaysLeft": 184,
-      "domainExpiresAt": "2027-05-20T12:15:44.000Z",
-      "domainDaysLeft": 141,
+      "domainExpiresAt": null,
+      "domainDaysLeft": null,
       "statusOk": true,
       "redirectOk": null,
       "ipv6Ok": true,
@@ -37,9 +37,9 @@
       "httpStatus": 200,
       "httpOk": true,
       "finalUrl": "https://one.one.one.one/",
-      "ms": 68,
+      "ms": 40,
       "keywordOk": true,
-      "checkedAt": "2026-12-30T02:22:26.172Z",
+      "checkedAt": "2026-12-30T09:37:26.460Z",
       "error": ""
     },
     {
@@ -50,21 +50,21 @@
       "ips": [
         "8.8.4.4",
         "8.8.8.8",
-        "2001:4860:4860::8888",
-        "2001:4860:4860::8844"
+        "2001:4860:4860::8844",
+        "2001:4860:4860::8888"
       ],
       "ipv6": [
-        "2001:4860:4860::8888",
-        "2001:4860:4860::8844"
+        "2001:4860:4860::8844",
+        "2001:4860:4860::8888"
       ],
       "cname": "",
       "ipMatch": "match",
       "dnsStatus": 0,
       "sourcesAgree": true,
       "certExpiresAt": "2027-02-22T08:37:06.000Z",
-      "certDaysLeft": 54,
-      "domainExpiresAt": null,
-      "domainDaysLeft": null,
+      "certDaysLeft": 53,
+      "domainExpiresAt": "2027-04-16T22:57:01.471Z",
+      "domainDaysLeft": 107,
       "statusOk": true,
       "redirectOk": null,
       "ipv6Ok": true,
@@ -72,8 +72,8 @@
       "httpStatus": 200,
       "httpOk": true,
       "finalUrl": "https://dns.google/",
-      "ms": 13,
-      "checkedAt": "2026-12-30T02:22:27.611Z",
+      "ms": 8,
+      "checkedAt": "2026-12-30T09:37:36.768Z",
       "error": ""
     }
   ]
