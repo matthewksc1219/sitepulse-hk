@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:12:31.037Z",
+  "generatedAt": "2026-12-31T23:36:08.224Z",
   "summary": {
     "up": 2,
     "warn": 0,
@@ -27,7 +27,7 @@
       "dnsStatus": 0,
       "sourcesAgree": true,
       "certExpiresAt": "2027-07-02T18:19:12.000Z",
-      "certDaysLeft": 183,
+      "certDaysLeft": 182,
       "domainExpiresAt": "2027-05-20T12:15:44.000Z",
       "domainDaysLeft": 139,
       "statusOk": true,
@@ -37,9 +37,9 @@
       "httpStatus": 200,
       "httpOk": true,
       "finalUrl": "https://one.one.one.one/",
-      "ms": 55,
+      "ms": 41,
       "keywordOk": true,
-      "checkedAt": "2026-12-31T18:12:29.449Z",
+      "checkedAt": "2026-12-31T23:36:06.569Z",
       "error": ""
     },
     {
@@ -48,8 +48,8 @@
       "url": "https://dns.google/",
       "status": "up",
       "ips": [
-        "8.8.4.4",
         "8.8.8.8",
+        "8.8.4.4",
         "2001:4860:4860::8888",
         "2001:4860:4860::8844"
       ],
@@ -64,7 +64,7 @@
       "certExpiresAt": "2027-02-22T08:37:06.000Z",
       "certDaysLeft": 52,
       "domainExpiresAt": "2027-04-16T22:57:01.471Z",
-      "domainDaysLeft": 106,
+      "domainDaysLeft": 105,
       "statusOk": true,
       "redirectOk": null,
       "ipv6Ok": true,
@@ -73,7 +73,7 @@
       "httpOk": true,
       "finalUrl": "https://dns.google/",
       "ms": 11,
-      "checkedAt": "2026-12-31T18:12:30.555Z",
+      "checkedAt": "2026-12-31T23:36:07.610Z",
       "error": ""
     }
   ]
